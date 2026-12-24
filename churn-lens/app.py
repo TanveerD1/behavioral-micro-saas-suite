@@ -752,7 +752,7 @@ def _render_glossary() -> None:
         ("ROC-AUC", "A 0.50-to-1.00 accuracy score measuring how well the churn model separates future leavers from stayers. 0.50 is coin-flip guessing; 0.70+ is solid; 0.80+ is strong."),
         ("SHAP Driver & Mean |SHAP|", "Breaks down which early actions pushed the churn risk score up or down for every user. Higher Mean |SHAP| means that behavior matters more overall."),
         ("Beeswarm Plot", "Each dot is one user. Dots on the right push risk higher (more likely to churn); dots on the left pull risk down (more likely to stay). Color shows low (blue) vs. high (red) activity count."),
-        ("High-Risk Tier", "Users scored by the model as having the highest probability of cancelling — the shortlist your customer success team should contact first."),
+        ("High-Risk Tier", "Users scored by the model as having the highest probability of cancelling: the shortlist your customer success team should contact first."),
     ]
     cards = "".join(
         '<div class="glossary-item">'
@@ -827,7 +827,7 @@ def main() -> None:
     col_up, col_demo = st.columns([2.2, 1.0])
     with col_up:
         uploaded = st.file_uploader(
-            "Upload your SaaS activity CSV or Excel file (optional — demo is already loaded)",
+            "Upload your SaaS activity CSV or Excel file (optional; demo is already loaded)",
             type=["csv", "xlsx", "xls"],
             help=f"Required: {EXPECTED_CHURN_COLUMNS}",
         )
@@ -1052,7 +1052,7 @@ def main() -> None:
                 _render_chart_callout(
                     "What This Chart Shows & What To Do",
                     "Compares survival over time for users who reached your #1 Aha! Moment versus those who did not. A wider gap between the two lines means the habit strongly protects against churn.",
-                    "Make reaching this milestone step 1 of your onboarding checklist, welcome email, and in-app walkthrough — especially before the steepest early drop-off day.",
+                    "Make reaching this milestone step 1 of your onboarding checklist, welcome email, and in-app walkthrough, especially before the steepest early drop-off day.",
                 )
             st.plotly_chart(
                 _plot_km_curves([res["km_overall"]], "Overall Cohort Kaplan-Meier Survival Curve"),

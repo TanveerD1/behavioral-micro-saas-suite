@@ -59,7 +59,7 @@ PLOTLY_CONFIG = {"displayModeBar": False}
 MIN_SURVEY_ROWS = 30
 EXPECTED_SURVEY_COLUMNS = (
     "respondent_id, completion_seconds (optional), and at least 2 numeric Likert-scale question columns "
-    "(for example: USE_1, USE_2, ..., USE_6_R — add _R to reverse-coded items)"
+    "(for example: USE_1, USE_2, ..., USE_6_R; add _R to reverse-coded items)"
 )
 EXAMPLE_SURVEY_ROW = (
     "RSP-00001, 244.3, 4, 4, 5, 2   (respondent ID, time in seconds, numeric answers on your scale)"
@@ -855,16 +855,16 @@ def _render_glossary() -> None:
         ("Cronbach's Alpha", "A 0-to-1 consistency score showing whether questions in the same topic get similar answers from the same person. Aim for 0.70 or higher (0.80+ is strong); below 0.60 means rewrite or drop weak items."),
         ("KMO (Sampling Adequacy)", "A 0-to-1 check asking whether your sample has enough shared pattern to group questions into themes. 0.80+ is strong, 0.60-0.79 is usable, and below 0.60 means you need more responses or clearer questions."),
         ("Bartlett's Test (Chi-Square)", "Confirms your survey questions actually correlate with one another rather than acting like random noise. A larger Chi-Square number with a tiny p-value means grouping analysis is justified."),
-        ("EFA (Exploratory Factor Analysis)", "An automatic grouping method that checks which questions travel together in respondents' minds — confirming your survey really measures the topics you intended."),
+        ("EFA (Exploratory Factor Analysis)", "An automatic grouping method that checks which questions travel together in respondents' minds, confirming your survey measures the topics you intended."),
         ("Varimax Rotation", "A cleanup step that makes the factor table easier to read so each question connects strongly to one main topic instead of splitting weakly across several."),
         ("Factor Loading", "A score from -1 to +1 showing how strongly a question belongs to a topic column. Strong items sit above 0.50 on one topic and below 0.32 on all others."),
-        ("Cross-Loading", "A warning flag when one question ties to two different topics at the same time — usually because it asks two things in one sentence ('easy and trustworthy')."),
+        ("Cross-Loading", "A warning flag when one question ties to two different topics at the same time, usually because it asks two things in one sentence ('easy and trustworthy')."),
         ("Eigenvalue & Scree Plot", "Measures how much total survey information each hidden topic captures. The Kaiser rule suggests keeping topics with eigenvalues above 1.0 (above the dashed line on the Scree Plot)."),
         ("Speeder", "Someone who finished the survey much faster than a human can carefully read the questions (below your seconds cutoff)."),
         ("Straight-Liner", "Someone who clicked nearly the same rating (e.g., all 3s or all 4s) on every question, creating a near-zero Standard Deviation (SD)."),
         ("Contradictory Responder", "Someone who gave opposite answers to a normal question and a reverse-coded question on the same topic (e.g., agreed the app is 'easy' AND agreed it is 'confusing')."),
         ("Reverse-Coded Item", "A negatively worded question (often tagged with _R) added to catch inattentive respondents. The tool automatically flips its score before checking consistency."),
-        ("Construct (Topic Group)", "A single idea or theme your survey measures using several related questions — for example, Trust, Usability, or Impact."),
+        ("Construct (Topic Group)", "A single idea or theme your survey measures using several related questions, for example Trust, Usability, or Impact."),
         ("Likert Scale", "A numbered rating scale such as 1 = Strongly Disagree to 5 = Strongly Agree. Answers must be exported as numbers for automated auditing."),
         ("Standard Deviation (SD)", "How spread out one person's ratings are. SD = 0 means they clicked the exact same number for every single question."),
         ("Item-Total Correlation", "Checks whether one question moves in the same direction as the rest of its group. Below 0.30 means the question may be off-topic or confusing."),
@@ -943,7 +943,7 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
                     )
             _render_chart_callout(
                 "What These Reliability Gauges Show & What To Do",
-                "Each gauge scores one survey topic from 0 to 1 based on whether related questions move together consistently. The white tick sits at 0.70 — the minimum bar for dependable reporting.",
+                "Each gauge scores one survey topic from 0 to 1 based on whether related questions move together consistently. The white tick sits at 0.70, the minimum bar for dependable reporting.",
                 "Green (0.80+) or blue (0.70-0.79) means safe to report to leadership. Amber (0.60-0.69) or red (below 0.60) means open the 'Rewrite Coach' tab and fix or remove the weakest question before re-fielding.",
             )
             st.dataframe(result.construct_stats, width="stretch", hide_index=True)
@@ -1094,7 +1094,7 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
         st.subheader("Plain-English Item Diagnostics & Rewrite Coach")
         st.caption(
             "Every question is checked automatically for low signal or overlap between two topics. "
-            "Fix flagged items first — they are the #1 cause of muddy survey scores."
+            "Fix flagged items first; they are the #1 cause of muddy survey scores."
         )
         if result.flagged_items:
             st.warning(f"{len(result.flagged_items)} item(s) flagged for review before publishing your final report.")
@@ -1213,7 +1213,7 @@ def main() -> None:
     col_up, col_demo = st.columns([2.2, 1.0])
     with col_up:
         uploaded = st.file_uploader(
-            "Upload your survey CSV or Excel file (optional — demo is already loaded)",
+            "Upload your survey CSV or Excel file (optional; demo is already loaded)",
             type=["csv", "xlsx", "xls"],
             help=f"Required: {EXPECTED_SURVEY_COLUMNS}",
         )
