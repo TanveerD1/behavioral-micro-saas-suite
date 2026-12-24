@@ -56,6 +56,15 @@ COLOR_INDIGO = "#818CF8"
 
 PLOTLY_CONFIG = {"displayModeBar": False}
 
+MIN_SURVEY_ROWS = 30
+EXPECTED_SURVEY_COLUMNS = (
+    "respondent_id, completion_seconds (optional), and at least 2 numeric Likert-scale question columns "
+    "(for example: USE_1, USE_2, ..., USE_6_R — add _R to reverse-coded items)"
+)
+EXAMPLE_SURVEY_ROW = (
+    "RSP-00001, 244.3, 4, 4, 5, 2   (respondent ID, time in seconds, numeric answers on your scale)"
+)
+
 SURVEYCLEAN_ICON_SVG = (
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
     'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
@@ -106,26 +115,15 @@ html, body, .stApp {
     max-width: 1420px;
 }
 
-/* Browser surfaces */
 ::selection {
     background: rgba(56, 189, 248, 0.28);
     color: #F8FAFC;
 }
 
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-::-webkit-scrollbar-track {
-    background: var(--bg-canvas);
-}
-::-webkit-scrollbar-thumb {
-    background: var(--border-hairline);
-    border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: var(--border-strong);
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-canvas); }
+::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
 *:focus-visible {
     outline: 2px solid var(--accent) !important;
@@ -141,7 +139,6 @@ html, body, .stApp {
     }
 }
 
-/* Typography */
 h1, h2, h3, h4, .stMarkdown p, label {
     font-family: var(--font-ui);
 }
@@ -154,7 +151,6 @@ h2, h3 {
     color: var(--text-secondary) !important;
 }
 
-/* Sidebar */
 section[data-testid="stSidebar"] {
     background-color: #0E121B;
     border-right: 1px solid var(--border-hairline);
@@ -173,7 +169,7 @@ section[data-testid="stSidebar"] hr {
     border: 1px solid var(--border-hairline);
     border-radius: 10px;
     padding: 0.9rem 1.2rem;
-    margin-bottom: 1.1rem;
+    margin-bottom: 0.85rem;
 }
 .cmd-brand {
     display: flex;
@@ -231,8 +227,49 @@ section[data-testid="stSidebar"] hr {
     border-radius: 999px;
     background-color: var(--text-muted);
 }
-.status-dot.pro {
-    background-color: var(--emerald);
+.status-dot.pro { background-color: var(--emerald); }
+
+/* 3-Column Plain-English Guide Banner */
+.guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0 0 1.05rem 0;
+}
+.guide-cell {
+    padding: 0.85rem 1.05rem;
+    border-right: 1px solid var(--border-hairline);
+    min-width: 0;
+}
+.guide-cell:last-child { border-right: none; }
+.guide-heading {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.32rem;
+}
+.guide-text {
+    font-family: var(--font-ui);
+    font-size: 0.83rem;
+    line-height: 1.48;
+    color: var(--text-primary);
+}
+.guide-text strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+.guide-note {
+    margin-top: 0.28rem;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
 }
 
 /* Hairline-ruled KPI telemetry strip */
@@ -250,9 +287,7 @@ section[data-testid="stSidebar"] hr {
     border-right: 1px solid var(--border-hairline);
     min-width: 0;
 }
-.kpi-cell:last-child {
-    border-right: none;
-}
+.kpi-cell:last-child { border-right: none; }
 .kpi-label {
     font-family: var(--font-ui);
     font-size: 0.72rem;
@@ -260,10 +295,7 @@ section[data-testid="stSidebar"] hr {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-secondary);
-    margin-bottom: 0.32rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-bottom: 0.3rem;
 }
 .kpi-value {
     font-family: var(--font-mono);
@@ -275,30 +307,89 @@ section[data-testid="stSidebar"] hr {
 }
 .kpi-sub {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     font-variant-numeric: tabular-nums;
-    margin-top: 0.25rem;
+    margin-top: 0.22rem;
     color: var(--text-muted);
 }
 .kpi-sub.good { color: var(--emerald); }
 .kpi-sub.warn { color: var(--amber); }
 .kpi-sub.bad  { color: var(--crimson); }
 .kpi-sub.info { color: var(--accent); }
-
-@media (max-width: 900px) {
-    .cmd-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .kpi-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .kpi-cell {
-        border-bottom: 1px solid var(--border-hairline);
-    }
+.kpi-desc {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    line-height: 1.38;
+    color: var(--text-secondary);
+    margin-top: 0.35rem;
 }
 
-/* Native secondary metrics (EFA tab) */
+/* Chart Action Callout Box */
+.sl-callout {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 0.78rem 1.0rem;
+    margin: 0.45rem 0 1.05rem 0;
+}
+.sl-callout-title {
+    font-family: var(--font-ui);
+    font-size: 0.73rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+}
+.sl-callout-body {
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    line-height: 1.48;
+    color: var(--text-primary);
+}
+.sl-callout-body strong {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Source indicator note */
+.source-note {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 0.25rem 0.65rem;
+    margin-bottom: 0.55rem;
+}
+
+/* Sidebar tier summary */
+.tier-summary {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 0.6rem 0.78rem;
+    margin-top: 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.79rem;
+    line-height: 1.42;
+    color: var(--text-secondary);
+}
+.tier-summary strong { color: var(--text-primary); }
+
+@media (max-width: 900px) {
+    .cmd-header { flex-direction: column; align-items: flex-start; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .guide-cell { border-right: none; border-bottom: 1px solid var(--border-hairline); }
+    .guide-cell:last-child { border-bottom: none; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-cell { border-bottom: 1px solid var(--border-hairline); }
+}
+
+/* Native secondary metrics */
 div[data-testid="stMetric"] {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
@@ -321,7 +412,7 @@ div[data-testid="stMetricValue"] {
     color: var(--text-primary) !important;
 }
 
-/* Surface framing for diagnostic cards (full 1px border, no side bar) */
+/* Diagnostic cards */
 .diag-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
@@ -330,9 +421,7 @@ div[data-testid="stMetricValue"] {
     margin-bottom: 0.65rem;
     transition: border-color 140ms ease;
 }
-.diag-card:hover {
-    border-color: var(--border-strong);
-}
+.diag-card:hover { border-color: var(--border-strong); }
 .diag-head {
     display: flex;
     flex-wrap: wrap;
@@ -402,7 +491,7 @@ div[data-testid="stFileUploaderDropzone"] {
     border-radius: 10px;
 }
 
-/* Tabs: underline command style */
+/* Tabs */
 button[data-baseweb="tab"] {
     font-family: var(--font-ui) !important;
     font-size: 0.88rem !important;
@@ -433,9 +522,7 @@ button[kind="primary"] {
     border-radius: 7px !important;
     transition: opacity 140ms ease, background-color 140ms ease;
 }
-button[kind="primary"]:hover {
-    opacity: 0.92;
-}
+button[kind="primary"]:hover { opacity: 0.92; }
 button[kind="secondary"] {
     background-color: var(--bg-elevated) !important;
     color: var(--text-primary) !important;
@@ -444,9 +531,7 @@ button[kind="secondary"] {
     font-weight: 500 !important;
     border-radius: 7px !important;
 }
-button[kind="secondary"]:hover {
-    border-color: var(--border-strong) !important;
-}
+button[kind="secondary"]:hover { border-color: var(--border-strong) !important; }
 
 /* Dataframe chrome */
 div[data-testid="stDataFrame"] {
@@ -455,12 +540,41 @@ div[data-testid="stDataFrame"] {
     overflow: hidden;
 }
 
-/* Alerts with clean full hairline border */
+/* Alerts */
 div[data-testid="stAlert"] {
     background-color: var(--bg-surface) !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: 8px !important;
     color: var(--text-primary) !important;
+}
+
+/* Glossary rows */
+.glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+.glossary-item {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+}
+.glossary-term {
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+}
+.glossary-def {
+    font-family: var(--font-ui);
+    font-size: 0.81rem;
+    line-height: 1.44;
+    color: var(--text-secondary);
+}
+@media (max-width: 900px) {
+    .glossary-grid { grid-template-columns: 1fr; }
 }
 </style>
 """
@@ -512,33 +626,155 @@ def _style_plotly_fig(
     return fig
 
 
-def _render_kpi_strip(items: Sequence[Tuple[str, str, str, str]]) -> None:
-    """Render a cohesive hairline-ruled KPI telemetry strip.
+def _render_guide_banner() -> None:
+    """Render the plain-English 3-column guide banner below the header."""
+    st.markdown(
+        '<div class="guide-grid">'
+        '<div class="guide-cell">'
+        '<div class="guide-heading">What Problem This Solves</div>'
+        '<div class="guide-text">Bad survey responses (rushed clicks, all-3s, or contradictions) and confusing questions silently corrupt executive dashboards. This tool removes noisy rows and flags weak questions before you report results.</div>'
+        "</div>"
+        '<div class="guide-cell">'
+        '<div class="guide-heading">What Data Goes In</div>'
+        '<div class="guide-text">A CSV or Excel file with a <strong>respondent ID</strong>, optional <strong>completion time in seconds</strong>, and numeric <strong>rating-scale columns</strong> (e.g., 1 to 5).</div>'
+        '<div class="guide-note">A realistic 2,500-row NGO/UX survey is pre-loaded below so you can explore right away.</div>'
+        "</div>"
+        '<div class="guide-cell">'
+        '<div class="guide-heading">What You Get Out</div>'
+        '<div class="guide-text">A <strong>cleaned dataset</strong> free of fake responses, a plain-English <strong>Question Rewrite Coach</strong>, reliability scores proving your survey is trustworthy, and an exportable <strong>PDF Statistical Appendix</strong> (Pro).</div>'
+        "</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
-    Each tuple is (label, value, sub_text, sub_tone) where sub_tone is one of
-    '', 'good', 'warn', 'bad', or 'info'.
+
+def _render_chart_callout(title: str, shows: str, action: str) -> None:
+    """Render a full-1px-bordered dark slate callout explaining a chart and next action."""
+    st.markdown(
+        '<div class="sl-callout">'
+        f'<div class="sl-callout-title">{html.escape(title)}</div>'
+        '<div class="sl-callout-body">'
+        f'<strong>What it shows:</strong> {html.escape(shows)} '
+        f'<strong>What to do:</strong> {html.escape(action)}'
+        "</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _render_kpi_strip(items: Sequence[Tuple[str, str, str, str, str]]) -> None:
+    """Render a cohesive hairline-ruled KPI telemetry strip with plain-English notes.
+
+    Each tuple is (label, value, sub_text, sub_tone, plain_desc).
     """
     cells: List[str] = []
-    for label, value, sub_text, sub_tone in items:
+    for label, value, sub_text, sub_tone, plain_desc in items:
         sub_cls = f"kpi-sub {sub_tone}".strip()
         sub_html = f'<div class="{sub_cls}">{html.escape(sub_text)}</div>' if sub_text else ""
+        desc_html = f'<div class="kpi-desc">{html.escape(plain_desc)}</div>' if plain_desc else ""
         cells.append(
             '<div class="kpi-cell">'
             f'<div class="kpi-label">{html.escape(label)}</div>'
             f'<div class="kpi-value">{html.escape(value)}</div>'
             f"{sub_html}"
+            f"{desc_html}"
             "</div>"
         )
     st.markdown(f'<div class="kpi-strip">{"".join(cells)}</div>', unsafe_allow_html=True)
 
 
-def _load_uploaded_file(uploaded_file) -> pd.DataFrame:
-    name = uploaded_file.name.lower()
-    if name.endswith(".csv"):
-        return pd.read_csv(uploaded_file)
-    if name.endswith((".xlsx", ".xls")):
-        return pd.read_excel(uploaded_file)
-    raise ValueError("Unsupported file type. Upload a .csv, .xlsx, or .xls file.")
+def _load_uploaded_file(uploaded_file) -> Tuple[Optional[pd.DataFrame], Optional[str]]:
+    """Safely load and validate a user-uploaded CSV or Excel survey file."""
+    name = str(uploaded_file.name).lower()
+    try:
+        if name.endswith(".csv"):
+            df = pd.read_csv(uploaded_file)
+        elif name.endswith((".xlsx", ".xls")):
+            df = pd.read_excel(uploaded_file)
+        else:
+            return None, (
+                f"Unsupported file type for '{uploaded_file.name}'. Please upload a .csv, .xlsx, or .xls file.\n\n"
+                f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+                f"Example row: {EXAMPLE_SURVEY_ROW}"
+            )
+    except pd.errors.EmptyDataError:
+        return None, (
+            "The uploaded file appears to be empty (no columns or rows found).\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+    except pd.errors.ParserError:
+        return None, (
+            "Could not parse the spreadsheet structure. Check that commas, quotes, and column headers are clean "
+            "(try re-saving as a standard UTF-8 CSV).\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+    except UnicodeDecodeError:
+        return None, (
+            "File text encoding could not be read. Please export your spreadsheet as a UTF-8 CSV (.csv) and try again.\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+    except Exception:
+        return None, (
+            f"We could not open '{uploaded_file.name}'. Please verify it is a valid, unencrypted CSV or Excel file.\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+
+    if df.empty or len(df.columns) < 3:
+        return None, (
+            f"Found only {len(df)} row(s) and {len(df.columns)} column(s). "
+            f"Survey audits require at least {MIN_SURVEY_ROWS} rows and 3 columns.\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+
+    if len(df) < MIN_SURVEY_ROWS:
+        return None, (
+            f"Only {len(df)} row(s) found. Please upload at least {MIN_SURVEY_ROWS} survey responses "
+            "so reliability and factor checks are mathematically meaningful.\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+
+    numeric_cols = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+    if len(numeric_cols) < 2:
+        return None, (
+            "Found fewer than 2 numeric columns. Rating-scale answers must be stored as numbers "
+            "(e.g., 1 to 5), not text labels like 'Strongly Agree'.\n\n"
+            f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+
+    return df, None
+
+
+def _validate_audit_selection(
+    df: pd.DataFrame,
+    item_cols: List[str],
+    parsed_constructs: Dict[str, List[str]],
+) -> Optional[str]:
+    """Validate selected item columns before invoking the psychometric engine."""
+    if len(item_cols) < 2:
+        return (
+            "Select at least 2 numeric rating-scale question columns under 'Column Mapper & Quality Thresholds'.\n\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+    non_numeric = [c for c in item_cols if not pd.api.types.is_numeric_dtype(df[c])]
+    if non_numeric:
+        return (
+            f"These selected question columns are not numeric: {', '.join(non_numeric)}. "
+            "Convert text ratings (like 'Agree') to numbers (like 4) before running the audit.\n\n"
+            f"Example row: {EXAMPLE_SURVEY_ROW}"
+        )
+    if not parsed_constructs:
+        return (
+            "Define at least one topic group in 'Construct Grouping' using the format: "
+            "GroupName: col1, col2, col3"
+        )
+    return None
 
 
 def _parse_construct_text(raw_text: str, valid_items: List[str]) -> Dict[str, List[str]]:
@@ -576,7 +812,7 @@ def _alpha_gauge_fig(construct: str, value: float) -> go.Figure:
             title={
                 "text": (
                     f"{html.escape(construct)}<br>"
-                    f"<span style='font-size:0.78em;color:{TEXT_SECONDARY}'>Cronbach's alpha</span>"
+                    f"<span style='font-size:0.78em;color:{TEXT_SECONDARY}'>Cronbach's alpha (target >= 0.70)</span>"
                 ),
                 "font": {"family": "Fira Sans, sans-serif", "size": 13, "color": TEXT_PRIMARY},
             },
@@ -613,17 +849,79 @@ def _alpha_gauge_fig(construct: str, value: float) -> go.Figure:
     return fig
 
 
+def _render_glossary() -> None:
+    """Render the expandable plain-English glossary at the bottom of the app."""
+    terms = [
+        ("Cronbach's Alpha", "A 0-to-1 consistency score showing whether questions in the same topic get similar answers from the same person. Aim for 0.70 or higher (0.80+ is strong); below 0.60 means rewrite or drop weak items."),
+        ("KMO (Sampling Adequacy)", "A 0-to-1 check asking whether your sample has enough shared pattern to group questions into themes. 0.80+ is strong, 0.60-0.79 is usable, and below 0.60 means you need more responses or clearer questions."),
+        ("Bartlett's Test (Chi-Square)", "Confirms your survey questions actually correlate with one another rather than acting like random noise. A larger Chi-Square number with a tiny p-value means grouping analysis is justified."),
+        ("EFA (Exploratory Factor Analysis)", "An automatic grouping method that checks which questions travel together in respondents' minds — confirming your survey really measures the topics you intended."),
+        ("Varimax Rotation", "A cleanup step that makes the factor table easier to read so each question connects strongly to one main topic instead of splitting weakly across several."),
+        ("Factor Loading", "A score from -1 to +1 showing how strongly a question belongs to a topic column. Strong items sit above 0.50 on one topic and below 0.32 on all others."),
+        ("Cross-Loading", "A warning flag when one question ties to two different topics at the same time — usually because it asks two things in one sentence ('easy and trustworthy')."),
+        ("Eigenvalue & Scree Plot", "Measures how much total survey information each hidden topic captures. The Kaiser rule suggests keeping topics with eigenvalues above 1.0 (above the dashed line on the Scree Plot)."),
+        ("Speeder", "Someone who finished the survey much faster than a human can carefully read the questions (below your seconds cutoff)."),
+        ("Straight-Liner", "Someone who clicked nearly the same rating (e.g., all 3s or all 4s) on every question, creating a near-zero Standard Deviation (SD)."),
+        ("Contradictory Responder", "Someone who gave opposite answers to a normal question and a reverse-coded question on the same topic (e.g., agreed the app is 'easy' AND agreed it is 'confusing')."),
+        ("Reverse-Coded Item", "A negatively worded question (often tagged with _R) added to catch inattentive respondents. The tool automatically flips its score before checking consistency."),
+        ("Construct (Topic Group)", "A single idea or theme your survey measures using several related questions — for example, Trust, Usability, or Impact."),
+        ("Likert Scale", "A numbered rating scale such as 1 = Strongly Disagree to 5 = Strongly Agree. Answers must be exported as numbers for automated auditing."),
+        ("Standard Deviation (SD)", "How spread out one person's ratings are. SD = 0 means they clicked the exact same number for every single question."),
+        ("Item-Total Correlation", "Checks whether one question moves in the same direction as the rest of its group. Below 0.30 means the question may be off-topic or confusing."),
+    ]
+    cards = "".join(
+        '<div class="glossary-item">'
+        f'<div class="glossary-term">{html.escape(term)}</div>'
+        f'<div class="glossary-def">{html.escape(defn)}</div>'
+        "</div>"
+        for term, defn in terms
+    )
+    with st.expander("Plain-English Glossary (Zero Math Required)"):
+        st.caption("Hover any chart or metric for quick context, or use this cheat sheet before presenting results to stakeholders.")
+        st.markdown(f'<div class="glossary-grid">{cards}</div>', unsafe_allow_html=True)
+
+
 def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> None:
     c = result.summary_counts
     removal_pct = (c["removed"] / max(c["total"], 1)) * 100.0
 
     _render_kpi_strip(
         [
-            ("Uploaded Responses", f"{c['total']:,}", "input cohort", ""),
-            ("Clean Retained", f"{c['clean']:,}", f"-{removal_pct:.1f}% removed", "good" if removal_pct < 25 else "warn"),
-            ("Speeders", f"{c['speeders']:,}", "below time cutoff", "warn" if c["speeders"] > 0 else "good"),
-            ("Straight-liners", f"{c['straightliners']:,}", "low response variance", "warn" if c["straightliners"] > 0 else "good"),
-            ("Contradictory", f"{c['contradictory']:,}", "reverse-pair gap", "bad" if c["contradictory"] > 0 else "good"),
+            (
+                "Uploaded Responses",
+                f"{c['total']:,}",
+                "raw input rows",
+                "",
+                "Total completed forms analyzed before quality screening.",
+            ),
+            (
+                "Clean Retained",
+                f"{c['clean']:,}",
+                f"-{removal_pct:.1f}% removed",
+                "good" if removal_pct < 25 else "warn",
+                "Trustworthy responses kept. Under 15-20% removed is typical; over 30% signals panel or bot issues.",
+            ),
+            (
+                "Speeders",
+                f"{c['speeders']:,}",
+                "below time cutoff",
+                "warn" if c["speeders"] > 0 else "good",
+                "People finishing too fast to read carefully. Good: near 0%. Red flag: above 10%.",
+            ),
+            (
+                "Straight-liners",
+                f"{c['straightliners']:,}",
+                "low answer variety",
+                "warn" if c["straightliners"] > 0 else "good",
+                "People clicking nearly identical scores (e.g., all 3s). Good: under 5%.",
+            ),
+            (
+                "Contradictory",
+                f"{c['contradictory']:,}",
+                "reverse-pair gap",
+                "bad" if c["contradictory"] > 0 else "good",
+                "People disagreeing with themselves on flipped question pairs. Good: under 5%.",
+            ),
         ]
     )
 
@@ -643,6 +941,11 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
                         width="stretch",
                         config=PLOTLY_CONFIG,
                     )
+            _render_chart_callout(
+                "What These Reliability Gauges Show & What To Do",
+                "Each gauge scores one survey topic from 0 to 1 based on whether related questions move together consistently. The white tick sits at 0.70 — the minimum bar for dependable reporting.",
+                "Green (0.80+) or blue (0.70-0.79) means safe to report to leadership. Amber (0.60-0.69) or red (below 0.60) means open the 'Rewrite Coach' tab and fix or remove the weakest question before re-fielding.",
+            )
             st.dataframe(result.construct_stats, width="stretch", hide_index=True)
 
         breakdown = pd.DataFrame(
@@ -669,19 +972,47 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
         )
         _style_plotly_fig(
             fig_bar,
-            title="Response Screening Breakdown (Non-mutually exclusive flags)",
+            title="Response Screening Breakdown (one respondent can trigger multiple flags)",
             height=300,
             show_legend=False,
         )
         st.plotly_chart(fig_bar, width="stretch", config=PLOTLY_CONFIG)
+        _render_chart_callout(
+            "What This Chart Shows & What To Do",
+            "Compares trustworthy responses (green) against three types of low-effort or careless answers. A single bad respondent can appear in more than one flagged bar.",
+            "If orange/purple/red bars exceed 20% of your sample, tighten recruitment quality, add a mid-survey attention check, or raise your panel vendor standards before your next wave.",
+        )
 
     with tab_efa:
-        st.subheader("Exploratory Factor Analysis (Varimax Rotation)")
+        st.subheader("Exploratory Factor Analysis (Do Your Questions Group Cleanly?)")
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("KMO Sampling Adequacy", f"{result.kmo:.3f}" if not np.isnan(result.kmo) else "N/A")
-        k2.metric("Bartlett Chi-Square", f"{result.bartlett_chi2:.1f}" if not np.isnan(result.bartlett_chi2) else "N/A")
-        k3.metric("Kaiser Factors (>1.0)", str(result.suggested_n_factors))
-        k4.metric("EFA Engine", result.efa_engine.replace("_", " "))
+        k1.metric(
+            "KMO Sampling Adequacy",
+            f"{result.kmo:.3f}" if not np.isnan(result.kmo) else "N/A",
+            help="0-to-1 check on whether your responses have enough shared pattern for topic grouping. Good: >= 0.80. Acceptable: 0.60-0.79. Red flag: < 0.60.",
+        )
+        k1.caption("Good: >= 0.80 · Red flag: < 0.60")
+
+        k2.metric(
+            "Bartlett Chi-Square",
+            f"{result.bartlett_chi2:.1f}" if not np.isnan(result.bartlett_chi2) else "N/A",
+            help="Tests whether questions correlate with each other rather than behaving randomly. Higher values mean stronger, non-random topic structure.",
+        )
+        k2.caption("Higher = stronger shared topic signal")
+
+        k3.metric(
+            "Suggested Topics (Kaiser)",
+            str(result.suggested_n_factors),
+            help="Count of distinct themes scoring an eigenvalue above 1.0. Ideally matches the number of topics you designed into your survey.",
+        )
+        k3.caption("Compare against your planned topic count")
+
+        k4.metric(
+            "Factor Engine",
+            result.efa_engine.replace("_", " "),
+            help="Statistical method used to rotate and extract clean topic groupings (CPU-only, reproducible).",
+        )
+        k4.caption("Statistical method powering the matrix below")
 
         left, right = st.columns([1.35, 1.0])
         with left:
@@ -717,6 +1048,11 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
             )
             fig_heat.update_layout(yaxis=dict(autorange="reversed"), margin=dict(l=76, r=24, t=48, b=40))
             st.plotly_chart(fig_heat, width="stretch", config=PLOTLY_CONFIG)
+            _render_chart_callout(
+                "What This Heatmap Shows & What To Do",
+                "Each row is a survey question and each column is a hidden theme. Bright blue cells (0.50+) show a strong match; red cells show an opposite direction (often an un-flipped reverse-coded question).",
+                "Look for one bright cell per row and muted cells everywhere else. If a row lights up under two columns, split that double-barreled question in two before running your next survey.",
+            )
 
         with right:
             eigs = result.eigenvalues[: min(16, len(result.eigenvalues))]
@@ -743,14 +1079,23 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
             )
             _style_plotly_fig(
                 fig_scree,
-                title="Scree Plot (Correlation Matrix Eigenvalues)",
+                title="Scree Plot (How Many Distinct Topics Exist?)",
                 height=390,
             )
             fig_scree.update_layout(xaxis_title="Factor / Component", yaxis_title="Eigenvalue")
             st.plotly_chart(fig_scree, width="stretch", config=PLOTLY_CONFIG)
+            _render_chart_callout(
+                "What This Scree Plot Shows & What To Do",
+                "Plots how much real signal each topic captures, from largest to smallest. Points sitting above the amber dashed line (1.0) represent genuine distinct themes in your data.",
+                "Count the dots above the dashed line and compare to 'EFA Factors' in the mapper above. If they differ, adjust 'EFA Factors' to match the curve's elbow and inspect the heatmap again.",
+            )
 
     with tab_items:
         st.subheader("Plain-English Item Diagnostics & Rewrite Coach")
+        st.caption(
+            "Every question is checked automatically for low signal or overlap between two topics. "
+            "Fix flagged items first — they are the #1 cause of muddy survey scores."
+        )
         if result.flagged_items:
             st.warning(f"{len(result.flagged_items)} item(s) flagged for review before publishing your final report.")
             for item in result.flagged_items:
@@ -811,17 +1156,34 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
         else:
             st.info(
                 "Free tier shows full diagnostics and the **top 100 cleaned rows**. "
-                "Enter a valid Pro license key in the sidebar to download the "
+                "Activate a Pro license key in the sidebar to download the "
                 f"full {result.clean_rows:,}-row cleaned CSV and the PDF Statistical Appendix."
             )
             st.dataframe(result.cleaned_df.head(100), width="stretch", hide_index=True)
 
 
 def main() -> None:
+    # Auto-load the built-in demo dataset on first visit (never overwrites user uploads)
+    if "survey_df" not in st.session_state:
+        st.session_state["survey_df"] = generate_demo_survey(n_rows=2500, seed=42)
+        st.session_state["survey_source"] = "demo"
+        st.session_state.pop("survey_audit_result", None)
+
     with st.sidebar:
         st.markdown("### SurveyClean AI")
-        st.caption("Upload a survey file or launch the built-in 2,500-row NGO/UX benchmark.")
-        project_title = st.text_input("Audit Report Title", value="NGO Platform UX Psychometric Audit")
+        st.caption("Upload your own CSV/Excel export or explore the pre-loaded 2,500-row benchmark.")
+        project_title = st.text_input(
+            "Audit Report Title",
+            value="NGO Platform UX Psychometric Audit",
+            help="Appears on the cover of your exported PDF Statistical Appendix.",
+        )
+        st.caption("Changes the heading printed on your executive PDF report.")
+
+        st.markdown(
+            '<div class="tier-summary"><strong>Free vs. Pro:</strong> Free includes full charts, reliability gauges, '
+            "rewrite advice, and the top 100 clean rows. Pro unlocks the full cleaned CSV download and PDF Statistical Appendix.</div>",
+            unsafe_allow_html=True,
+        )
 
     license_status = render_license_sidebar(
         app_key="surveyclean-ai",
@@ -838,7 +1200,7 @@ def main() -> None:
         f'<div class="cmd-icon">{SURVEYCLEAN_ICON_SVG}</div>'
         '<div>'
         '<h1 class="cmd-title">SurveyClean AI</h1>'
-        '<p class="cmd-subtitle">Automated psychometric screening, Cronbach\'s alpha reliability, and Varimax EFA for survey exports.</p>'
+        '<p class="cmd-subtitle">Spot fake or rushed survey answers, check question reliability, and get plain-English rewrite tips.</p>'
         "</div>"
         "</div>"
         f'<div class="status-chip"><span class="{dot_class}"></span>{tier_label}</div>'
@@ -846,42 +1208,60 @@ def main() -> None:
     )
     st.markdown(header_html, unsafe_allow_html=True)
 
+    _render_guide_banner()
+
     col_up, col_demo = st.columns([2.2, 1.0])
     with col_up:
-        uploaded = st.file_uploader("Upload CSV or Excel survey export", type=["csv", "xlsx", "xls"])
+        uploaded = st.file_uploader(
+            "Upload your survey CSV or Excel file (optional — demo is already loaded)",
+            type=["csv", "xlsx", "xls"],
+            help=f"Required: {EXPECTED_SURVEY_COLUMNS}",
+        )
+        st.caption("Accepts standard exports from Google Forms, Qualtrics, SurveyMonkey, KoboToolbox, or Excel.")
     with col_demo:
         st.write("")
-        st.write("")
-        if st.button("Load Demo NGO/UX Survey (2,500 rows)", type="primary", width="stretch"):
+        if st.button(
+            "Reload Demo Dataset (2,500 rows)",
+            type="secondary",
+            width="stretch",
+            help="Discards any custom upload and resets to the built-in 2,500-row NGO/UX benchmark survey.",
+        ):
             st.session_state["survey_df"] = generate_demo_survey(n_rows=2500, seed=42)
             st.session_state["survey_source"] = "demo"
             st.session_state.pop("survey_audit_result", None)
+        st.caption("Restores the built-in sample survey and re-runs every check.")
 
     if uploaded is not None:
-        try:
-            loaded = _load_uploaded_file(uploaded)
-            token = f"{uploaded.name}:{uploaded.size}"
-            if st.session_state.get("survey_source") != token:
-                st.session_state["survey_df"] = loaded
+        token = f"{uploaded.name}:{uploaded.size}"
+        if st.session_state.get("survey_source") != token:
+            loaded_df, err_msg = _load_uploaded_file(uploaded)
+            if err_msg is not None:
+                st.error(err_msg)
+            else:
+                st.session_state["survey_df"] = loaded_df
                 st.session_state["survey_source"] = token
                 st.session_state.pop("survey_audit_result", None)
-        except Exception as exc:
-            st.error(f"Could not read file: {exc}")
-            return
-
-    if "survey_df" not in st.session_state:
-        st.info("Upload a CSV/Excel survey export above, or click **Load Demo NGO/UX Survey (2,500 rows)** to run an instant audit.")
-        return
+                st.success(f"Loaded '{uploaded.name}' ({len(loaded_df):,} rows, {len(loaded_df.columns)} columns).")
 
     df: pd.DataFrame = st.session_state["survey_df"]
     is_demo = st.session_state.get("survey_source") == "demo"
+    source_label = "ACTIVE DATA: Built-in Demo NGO/UX Survey (2,500 rows)" if is_demo else f"ACTIVE DATA: Custom Upload ({len(df):,} rows)"
+    st.markdown(f'<div class="source-note">{html.escape(source_label)}</div>', unsafe_allow_html=True)
+
     all_cols = list(df.columns)
     numeric_cols = [c for c in all_cols if pd.api.types.is_numeric_dtype(df[c])]
 
-    with st.expander("Column Mapper & Quality Thresholds", expanded=True):
+    with st.expander("Column Mapper & Quality Thresholds (Customize Rules)", expanded=not is_demo):
+        st.caption("Already configured automatically for the demo dataset. Adjust only if you upload your own file or want stricter cleaning rules.")
         c1, c2, c3 = st.columns(3)
         default_id = "respondent_id" if "respondent_id" in all_cols else all_cols[0]
-        id_col = c1.selectbox("Respondent ID column", options=all_cols, index=all_cols.index(default_id))
+        id_col = c1.selectbox(
+            "Respondent ID column",
+            options=all_cols,
+            index=all_cols.index(default_id),
+            help="Unique ID column used to label rows in the cleaned export.",
+        )
+        c1.caption("Labels each row so you can trace flagged respondents.")
 
         time_options = ["(None)"] + numeric_cols
         default_time = "completion_seconds" if "completion_seconds" in numeric_cols else "(None)"
@@ -889,10 +1269,18 @@ def main() -> None:
             "Completion time column (seconds)",
             options=time_options,
             index=time_options.index(default_time),
+            help="Optional duration column used to detect respondents who rushed through the survey.",
         )
+        c2.caption("Choose '(None)' if your file does not record finish time.")
         time_col = None if time_choice == "(None)" else time_choice
 
-        scale_preset = c3.selectbox("Likert Scale Range", options=["1 - 5", "1 - 7", "0 - 10"], index=0)
+        scale_preset = c3.selectbox(
+            "Likert Scale Range",
+            options=["1 - 5", "1 - 7", "0 - 10"],
+            index=0,
+            help="Lowest and highest possible rating numbers on your survey questions.",
+        )
+        c3.caption("Sets the exact midpoint used to flip reverse-coded items.")
         scale_min, scale_max = [float(x.strip()) for x in scale_preset.split("-")]
 
         default_items = [c for c in numeric_cols if c != time_col]
@@ -900,58 +1288,122 @@ def main() -> None:
             demo_flat = [c for cols in DEMO_CONSTRUCTS.values() for c in cols if c in df.columns]
             default_items = demo_flat
 
-        item_cols = st.multiselect("Likert Scale Item Columns", options=all_cols, default=default_items)
+        item_cols = st.multiselect(
+            "Likert Scale Item Columns",
+            options=all_cols,
+            default=default_items,
+            help="Select all numeric rating-scale question columns to audit together.",
+        )
+        st.caption("Include every question scored on the rating scale above; exclude IDs and demographics.")
+
         default_rev = (
             [c for c in DEMO_REVERSE_ITEMS if c in item_cols]
             if is_demo
             else [c for c in item_cols if str(c).upper().endswith("_R")]
         )
-        reverse_cols = st.multiselect("Reverse-Coded Items", options=item_cols, default=default_rev)
+        reverse_cols = st.multiselect(
+            "Reverse-Coded Items",
+            options=item_cols,
+            default=default_rev,
+            help="Negatively worded questions (e.g., 'The app is confusing') where a high score means a bad experience.",
+        )
+        st.caption("Selected questions are flipped automatically so 'high' always means positive.")
 
         default_construct_map = DEMO_CONSTRUCTS if is_demo else infer_default_constructs(item_cols)
         construct_text = st.text_area(
-            "Construct Grouping (one per line: ConstructName: item1, item2, ...)",
+            "Construct Grouping (one per line: TopicName: item1, item2, ...)",
             value=_format_construct_text(default_construct_map),
             height=115,
+            help="Maps which survey questions belong to each topic so Cronbach's alpha is scored per topic.",
         )
+        st.caption("Group related questions under a plain topic label to get one reliability gauge per topic.")
 
         t1, t2, t3, t4 = st.columns(4)
-        speeder_sec = t1.slider("Speeder cutoff (sec)", min_value=10, max_value=300, value=60, step=5)
-        straight_sd = t2.slider("Straight-liner max SD", min_value=0.0, max_value=0.60, value=0.25, step=0.05)
-        contra_diff = t3.slider("Contradiction gap", min_value=1.0, max_value=4.0, value=2.0, step=0.25)
+        speeder_sec = t1.slider(
+            "Speeder cutoff (sec)",
+            min_value=10,
+            max_value=300,
+            value=60,
+            step=5,
+            help="Anyone finishing faster than this many seconds is flagged and removed as a speeder.",
+        )
+        t1.caption("Move right to enforce a stricter reading-time rule (removes more rushers).")
+
+        straight_sd = t2.slider(
+            "Straight-liner max SD",
+            min_value=0.0,
+            max_value=0.60,
+            value=0.25,
+            step=0.05,
+            help="Flags respondents whose ratings vary less than this Standard Deviation across the survey.",
+        )
+        t2.caption("Move right to catch respondents clicking almost the same number repeatedly.")
+
+        contra_diff = t3.slider(
+            "Contradiction gap",
+            min_value=1.0,
+            max_value=4.0,
+            value=2.0,
+            step=0.25,
+            help="Flags anyone whose average score on normal vs. flipped questions differs by more than this gap.",
+        )
+        t3.caption("Move left to flag milder self-contradictions; move right to only drop extreme ones.")
+
         parsed_constructs = _parse_construct_text(construct_text, item_cols)
-        default_k = max(1, min(len(parsed_constructs), max(1, len(item_cols) - 1)))
+        max_k = max(1, len(item_cols) - 1)
+        default_k = max(1, min(len(parsed_constructs), max_k))
         n_factors = t4.number_input(
             "EFA Factors",
             min_value=1,
-            max_value=max(1, len(item_cols) - 1),
+            max_value=max_k,
             value=default_k,
             step=1,
+            help="Number of distinct topic columns shown in the Factor Loading heatmap.",
         )
+        t4.caption("Set this to the number of themes your survey was built to measure.")
 
-    if st.button("Run Psychometric Audit", type="primary"):
-        try:
-            with st.spinner("Screening responders, computing Cronbach's alpha, and running Varimax EFA..."):
-                result = run_psychometric_audit(
-                    df=df,
-                    id_col=id_col,
-                    time_col=time_col,
-                    item_cols=item_cols,
-                    reverse_cols=reverse_cols,
-                    constructs=parsed_constructs,
-                    scale_min=scale_min,
-                    scale_max=scale_max,
-                    speeder_seconds=float(speeder_sec),
-                    straightline_std=float(straight_sd),
-                    contra_diff_threshold=float(contra_diff),
-                    n_factors=int(n_factors),
+    auto_run = is_demo and "survey_audit_result" not in st.session_state
+    clicked_run = st.button(
+        "Re-run Psychometric Audit" if "survey_audit_result" in st.session_state else "Run Psychometric Audit",
+        type="primary",
+        help="Re-screens every response and updates all gauges, charts, and rewrite advice using the settings above.",
+    )
+
+    if clicked_run or auto_run:
+        sel_err = _validate_audit_selection(df, item_cols, parsed_constructs)
+        if sel_err is not None:
+            st.error(sel_err)
+        else:
+            try:
+                with st.spinner("Screening responders, computing Cronbach's alpha, and running Varimax EFA..."):
+                    result = run_psychometric_audit(
+                        df=df,
+                        id_col=id_col,
+                        time_col=time_col,
+                        item_cols=item_cols,
+                        reverse_cols=reverse_cols,
+                        constructs=parsed_constructs,
+                        scale_min=scale_min,
+                        scale_max=scale_max,
+                        speeder_seconds=float(speeder_sec),
+                        straightline_std=float(straight_sd),
+                        contra_diff_threshold=float(contra_diff),
+                        n_factors=int(n_factors),
+                    )
+                st.session_state["survey_audit_result"] = result
+            except Exception as exc:
+                st.error(
+                    f"Could not complete the audit with these column settings ({exc}). "
+                    "Verify that all selected item columns contain valid numbers and try again.\n\n"
+                    f"Expected columns: {EXPECTED_SURVEY_COLUMNS}\n"
+                    f"Example row: {EXAMPLE_SURVEY_ROW}"
                 )
-            st.session_state["survey_audit_result"] = result
-        except Exception as exc:
-            st.error(f"Audit failed: {exc}")
 
     if "survey_audit_result" in st.session_state:
         _render_results(st.session_state["survey_audit_result"], license_status.is_pro, project_title)
+
+    st.markdown("---")
+    _render_glossary()
 
 
 if __name__ == "__main__":
