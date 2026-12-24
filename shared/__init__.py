@@ -1,17 +1,15 @@
-"""Shared utilities for the micro-saas product suite."""
+"""Shared utilities for micro-SaaS applications."""
 
 from .licensing import (
-    DEMO_PRO_KEY,
+    LEMONSQUEEZY_VALIDATE_URL,
     LicenseStatus,
     render_license_sidebar,
-    sanitize_key,
     verify_license,
 )
 
 __all__ = [
-    "DEMO_PRO_KEY",
+    "LEMONSQUEEZY_VALIDATE_URL",
     "LicenseStatus",
     "render_license_sidebar",
-    "sanitize_key",
     "verify_license",
 ]

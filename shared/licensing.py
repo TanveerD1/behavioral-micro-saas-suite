@@ -1,7 +1,10 @@
-"""Modular LemonSqueezy license verification for micro-SaaS MVPs.
+"""Server-side LemonSqueezy license verification for micro-SaaS MVPs.
 
-Supports live LemonSqueezy License API validation, a built-in demo Pro bypass
-key for evaluation and sales walkthroughs, and graceful offline fallback.
+Reads configuration exclusively from ``st.secrets`` (Streamlit Cloud / local
+``.streamlit/secrets.toml``) or environment variables. Contains zero hardcoded
+license keys, demo bypasses, or API credentials. When required configuration is
+missing or the validation server cannot be reached, access safely falls back to
+the Free tier.
 """
 
 from __future__ import annotations
@@ -9,19 +12,19 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import json
 import os
+import re
 from typing import Any, Dict, Optional
 import urllib.error
 import urllib.parse
 import urllib.request
 
 LEMONSQUEEZY_VALIDATE_URL = "https://api.lemonsqueezy.com/v1/licenses/validate"
-DEMO_PRO_KEY = "SPACETANK-PRO-2026"
 DEFAULT_TIMEOUT_SECONDS = 8
 
 
 @dataclass(frozen=True)
 class LicenseStatus:
-    """Normalized result returned by license verification."""
+    """Normalized result returned by server-side license verification."""
 
     valid: bool
     tier: str
@@ -46,7 +49,7 @@ def sanitize_key(license_key: Optional[str]) -> str:
     """Normalize user-entered license keys."""
     if not license_key:
         return ""
-    return license_key.strip().upper()
+    return license_key.strip()
 
 
 def _mask_key(key: str) -> str:
@@ -57,25 +60,75 @@ def _mask_key(key: str) -> str:
     return f"{key[:4]}...{key[-4:]}"
 
 
+def _app_env_suffix(app_key: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", app_key).strip("_").upper()
+
+
+def _get_secret(key: str, section: str = "lemonsqueezy") -> str:
+    """Read a secret from ``st.secrets`` (top-level or section) or ``os.environ``."""
+    try:
+        import streamlit as st
+
+        secrets = st.secrets
+        if key in secrets:
+            val = secrets[key]
+            if val is not None and str(val).strip():
+                return str(val).strip()
+        if section in secrets:
+            sec = secrets[section]
+            if isinstance(sec, dict) or hasattr(sec, "__contains__"):
+                if key in sec and sec[key] is not None and str(sec[key]).strip():
+                    return str(sec[key]).strip()
+                lower_key = key.lower()
+                if lower_key in sec and sec[lower_key] is not None and str(sec[lower_key]).strip():
+                    return str(sec[lower_key]).strip()
+    except Exception:
+        # Missing secrets.toml or non-Streamlit execution context
+        pass
+    return os.environ.get(key, "").strip()
+
+
+def _resolve_store_and_product(
+    instance_name: str,
+    expected_store_id: Optional[str] = None,
+    expected_product_id: Optional[str] = None,
+) -> tuple[str, str]:
+    """Resolve expected LemonSqueezy store and product IDs from secrets/env."""
+    store_id = (expected_store_id or _get_secret("LEMONSQUEEZY_STORE_ID")).strip()
+    if expected_product_id:
+        product_id = expected_product_id.strip()
+    else:
+        suffix = _app_env_suffix(instance_name)
+        product_id = (
+            _get_secret(f"LEMONSQUEEZY_PRODUCT_ID_{suffix}")
+            or _get_secret("LEMONSQUEEZY_PRODUCT_ID")
+        ).strip()
+    return store_id, product_id
+
+
 def verify_license(
     license_key: Optional[str],
     instance_name: str = "micro-saas-web",
     expected_product: Optional[str] = None,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
     api_key: Optional[str] = None,
+    expected_store_id: Optional[str] = None,
+    expected_product_id: Optional[str] = None,
 ) -> LicenseStatus:
-    """Verify a license key against the LemonSqueezy License API.
+    """Validate a license key server-side against the LemonSqueezy Licenses API.
 
     Args:
         license_key: Raw key entered by the user.
-        instance_name: Optional instance identifier for activation tracking.
-        expected_product: Optional product name hint recorded in metadata.
-        timeout: Network timeout in seconds.
-        api_key: Optional explicit LemonSqueezy API key; falls back to the
-            ``LEMONSQUEEZY_API_KEY`` environment variable. Never hardcoded.
+        instance_name: App identifier used for activation tracking and secret scoping.
+        expected_product: Human-readable product label for metadata/UI fallback.
+        timeout: HTTP request timeout in seconds.
+        api_key: Optional override for ``LEMONSQUEEZY_API_KEY``.
+        expected_store_id: Optional override for ``LEMONSQUEEZY_STORE_ID``.
+        expected_product_id: Optional override for app-specific product ID.
 
     Returns:
-        LicenseStatus describing validity, tier, message, and verification mode.
+        LicenseStatus reflecting validation outcome. Always defaults to Free tier
+        if credentials/config are absent or validation fails.
     """
     cleaned = sanitize_key(license_key)
     if not cleaned:
@@ -88,20 +141,23 @@ def verify_license(
             product_name=expected_product or "",
         )
 
-    if cleaned == DEMO_PRO_KEY:
+    resolved_api_key = (api_key or _get_secret("LEMONSQUEEZY_API_KEY")).strip()
+    store_id, product_id = _resolve_store_and_product(
+        instance_name=instance_name,
+        expected_store_id=expected_store_id,
+        expected_product_id=expected_product_id,
+    )
+
+    if not store_id:
         return LicenseStatus(
-            valid=True,
-            tier="pro",
-            message="Demo Pro License (Active)",
-            mode="demo",
+            valid=False,
+            tier="free",
+            message="Pro licensing is not configured in this environment. Running on Free tier.",
+            mode="unconfigured",
             key_masked=_mask_key(cleaned),
-            customer_email="demo@spacetankplays.local",
-            product_name=expected_product or "Demo Suite Pro",
-            activations_used=1,
-            activations_limit=999,
+            product_name=expected_product or "",
         )
 
-    resolved_api_key = (api_key or os.environ.get("LEMONSQUEEZY_API_KEY", "")).strip()
     payload = urllib.parse.urlencode(
         {
             "license_key": cleaned,
@@ -112,7 +168,7 @@ def verify_license(
     headers = {
         "Accept": "application/json",
         "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "micro-saas-licensing/1.0",
+        "User-Agent": "micro-saas-licensing/2.0",
     }
     if resolved_api_key:
         headers["Authorization"] = f"Bearer {resolved_api_key}"
@@ -137,11 +193,10 @@ def verify_license(
         except (ValueError, OSError):
             error_detail = ""
         if exc.code in {400, 404, 422}:
-            msg = error_detail or "Invalid or expired license key."
             return LicenseStatus(
                 valid=False,
                 tier="free",
-                message=msg,
+                message=error_detail or "Invalid or expired license key.",
                 mode="live_api",
                 key_masked=_mask_key(cleaned),
                 product_name=expected_product or "",
@@ -158,10 +213,7 @@ def verify_license(
         return LicenseStatus(
             valid=False,
             tier="free",
-            message=(
-                "License verification server unreachable (offline or timeout). "
-                "Use your offline fallback or retry when connected."
-            ),
+            message="License verification server unreachable. Running on Free tier.",
             mode="offline_fallback",
             key_masked=_mask_key(cleaned),
             product_name=expected_product or "",
@@ -170,38 +222,63 @@ def verify_license(
         return LicenseStatus(
             valid=False,
             tier="free",
-            message="Received an unreadable response from the license server.",
+            message="Unreadable response from license server. Running on Free tier.",
             mode="offline_fallback",
             key_masked=_mask_key(cleaned),
             product_name=expected_product or "",
         )
 
-    is_valid = bool(data.get("valid", False))
+    is_valid = data.get("valid") is True
     license_obj = data.get("license_key") or {}
     meta_obj = data.get("meta") or {}
     status_label = str(license_obj.get("status", "")).lower()
 
-    if is_valid and status_label in {"active", "inactive", ""}:
+    if not is_valid or status_label not in {"active", "inactive", ""}:
+        error_msg = str(data.get("error") or f"License key is {status_label or 'invalid'}.").strip()
         return LicenseStatus(
-            valid=True,
-            tier="pro",
-            message="Pro License (Active)",
+            valid=False,
+            tier="free",
+            message=error_msg,
             mode="live_api",
             key_masked=_mask_key(cleaned),
-            customer_email=str(meta_obj.get("customer_email") or ""),
             product_name=str(meta_obj.get("product_name") or expected_product or ""),
-            activations_used=int(license_obj.get("activation_usage") or 0),
-            activations_limit=int(license_obj.get("activation_limit") or 0),
         )
 
-    error_msg = str(data.get("error") or f"License key is {status_label or 'invalid'}.").strip()
+    # Enforce store_id scope (mandatory when configured)
+    actual_store = str(meta_obj.get("store_id") or "").strip()
+    if actual_store != store_id:
+        return LicenseStatus(
+            valid=False,
+            tier="free",
+            message="License key does not belong to this store.",
+            mode="live_api",
+            key_masked=_mask_key(cleaned),
+            product_name=str(meta_obj.get("product_name") or expected_product or ""),
+        )
+
+    # Enforce product_id scope when configured for this app
+    if product_id:
+        actual_product = str(meta_obj.get("product_id") or "").strip()
+        if actual_product != product_id:
+            return LicenseStatus(
+                valid=False,
+                tier="free",
+                message="License key is not valid for this product.",
+                mode="live_api",
+                key_masked=_mask_key(cleaned),
+                product_name=str(meta_obj.get("product_name") or expected_product or ""),
+            )
+
     return LicenseStatus(
-        valid=False,
-        tier="free",
-        message=error_msg,
+        valid=True,
+        tier="pro",
+        message="Pro License (Active)",
         mode="live_api",
         key_masked=_mask_key(cleaned),
+        customer_email=str(meta_obj.get("customer_email") or ""),
         product_name=str(meta_obj.get("product_name") or expected_product or ""),
+        activations_used=int(license_obj.get("activation_usage") or 0),
+        activations_limit=int(license_obj.get("activation_limit") or 0),
     )
 
 
@@ -211,25 +288,29 @@ def render_license_sidebar(
     price_label: str,
     unlocked_perks: str,
 ) -> LicenseStatus:
-    """Render a consistent Streamlit sidebar license-unlock widget."""
+    """Render a consistent Streamlit sidebar LemonSqueezy license-unlock widget."""
     import streamlit as st
 
     session_key = f"license_key_{app_key}"
     if session_key not in st.session_state:
         st.session_state[session_key] = ""
 
+    suffix = _app_env_suffix(app_key)
+    checkout_url = _get_secret(f"LEMONSQUEEZY_CHECKOUT_URL_{suffix}")
+    store_configured = bool(_get_secret("LEMONSQUEEZY_STORE_ID"))
+
     with st.sidebar:
         st.markdown("---")
-        st.markdown(f"### Pro License Unlock")
+        st.markdown("### Pro License Unlock")
         st.caption(f"{price_label} - Unlocks {unlocked_perks}")
 
         entered = st.text_input(
             "License key",
             value=st.session_state[session_key],
             type="password",
-            placeholder="Paste LemonSqueezy key",
+            placeholder="Paste your LemonSqueezy license key",
             key=f"input_{session_key}",
-            help=f"For demo walkthroughs, enter {DEMO_PRO_KEY}.",
+            help="Validated securely server-side against the LemonSqueezy Licenses API.",
         )
         st.session_state[session_key] = entered
 
@@ -240,12 +321,15 @@ def render_license_sidebar(
         )
 
         if status.is_pro:
-            st.success(f"{status.message}")
-            if status.mode == "demo":
-                st.caption("Evaluation mode active. Live billing uses LemonSqueezy.")
+            st.success(status.message)
         elif entered.strip():
             st.error(status.message)
+        elif store_configured:
+            st.info("Free tier active. Enter a LemonSqueezy key to unlock Pro features.")
         else:
-            st.info(f"Free tier active. Demo key: `{DEMO_PRO_KEY}`")
+            st.info("Free tier active. Pro licensing is not yet configured on this deployment.")
 
-        return status
+        if checkout_url and not status.is_pro:
+            st.link_button("Get Pro License", checkout_url, width="stretch")
+
+    return status

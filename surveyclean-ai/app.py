@@ -321,7 +321,7 @@ def _render_results(result: AuditResult, is_pro: bool, project_title: str) -> No
         else:
             st.info(
                 "Free tier shows full diagnostics and the **top 100 cleaned rows**. "
-                "Enter a Pro license key in the sidebar (`SPACETANK-PRO-2026` for demo) to download the "
+                "Enter a valid Pro license key in the sidebar to download the "
                 f"full {result.clean_rows:,}-row cleaned CSV and the PDF Statistical Appendix."
             )
             st.dataframe(result.cleaned_df.head(100), width="stretch", hide_index=True)

@@ -882,7 +882,7 @@ def main() -> None:
         if not license_status.is_pro:
             st.info(
                 "Unlock side-by-side **Build A vs Build B** comparison and the **True Solo modifier preset library** "
-                "with a $9 lifetime Supporter key in the sidebar (demo key: `SPACETANK-PRO-2026`)."
+                "with a $9 lifetime Supporter key in the sidebar."
             )
         else:
             st.markdown(
@@ -965,7 +965,7 @@ def main() -> None:
         if not license_status.is_pro:
             st.info(
                 "Unlock downloadable **JSON & Markdown loadout cards** with a $9 lifetime Supporter key "
-                "in the sidebar (demo key: `SPACETANK-PRO-2026`)."
+                "in the sidebar."
             )
         else:
             metrics_b_saved = st.session_state.get("stratagem_build_b")

@@ -411,8 +411,8 @@ def main() -> None:
             preview = "\n".join(res["action_md"].splitlines()[:18])
             st.markdown(preview)
             st.info(
-                "Free tier shows the Action Plan preview above. Enter a Pro license key in the sidebar "
-                "(`SPACETANK-PRO-2026` for demo) to unlock the full **30-Day Execution Sprint**, **PDF Action Plan**, "
+                "Free tier shows the Action Plan preview above. Enter a valid Pro license key in the sidebar "
+                "to unlock the full **30-Day Execution Sprint**, **PDF Action Plan**, "
                 "and **Scored User Risk CSV**."
             )
             st.caption("Top 20 highest-risk users (preview):")

@@ -17,9 +17,11 @@ B2B Psychometric & Survey Audit SaaS built with Streamlit, Plotly, SciPy, and `f
 streamlit run micro-saas/surveyclean-ai/app.py
 ```
 
-## Demo Pro License Key
-```text
-SPACETANK-PRO-2026
-```
+## Licensing & Secrets Configuration
+Pro features are validated server-side against the **LemonSqueezy Licenses API** (`POST https://api.lemonsqueezy.com/v1/licenses/validate`). Configure these keys in Streamlit Community Cloud **Settings -> Secrets** (or a gitignored `.streamlit/secrets.toml` / environment variables):
+- `LEMONSQUEEZY_STORE_ID` *(required to enable Pro unlock)*
+- `LEMONSQUEEZY_PRODUCT_ID_SURVEYCLEAN_AI` *(recommended)*
+- `LEMONSQUEEZY_API_KEY` *(optional Bearer token)*
+- `LEMONSQUEEZY_CHECKOUT_URL_SURVEYCLEAN_AI` *(optional buy button)*
 
-Live license validation uses LemonSqueezy (`POST https://api.lemonsqueezy.com/v1/licenses/validate`). Set `LEMONSQUEEZY_API_KEY` as an environment variable if your store uses authenticated API requests.
+When secrets are not configured, the app safely runs in **Free tier** mode.
